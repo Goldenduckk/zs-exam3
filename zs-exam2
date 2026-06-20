@@ -1,0 +1,34 @@
+#!/bin/bash
+# Linux期末考查 - zs-exam2脚本
+# 功能: 学号验证、专业名验证
+
+validate_student_id() {
+    read -p "请输入学号(10位数字): " sid
+    if [[ ! $sid =~ ^[0-9]{10}$ ]]; then
+        echo "错误: 学号必须是10位数字"
+        return 1
+    fi
+    echo "学号验证通过: $sid"
+    return 0
+}
+
+validate_major() {
+    read -p "请输入专业名(2-20个字符): " major
+    if [[ ! $major =~ ^[a-zA-Z\u4e00-\u9fa5]{2,20}$ ]]; then
+        echo "错误: 专业名必须是2-20个字符的字母或中文"
+        return 1
+    fi
+    echo "专业验证通过: $major"
+    return 0
+}
+
+echo "===== 学生信息验证系统 ====="
+echo ""
+
+if validate_student_id; then
+    echo ""
+    if validate_major; then
+        echo ""
+        echo "所有验证通过!"
+    fi
+fi
