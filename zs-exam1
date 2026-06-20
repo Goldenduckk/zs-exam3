@@ -1,117 +1,56 @@
 #!/bin/bash
 # Linux期末考查 - zs-exam1脚本
-# 功能: 文件操作、参数检查、错误处理
-# 考核点: 变量使用、参数传递、条件判断、文件操作
-
-# 作者信息
 AUTHOR="liguodong"
 STUDENT_ID="202314060327"
-
-# 回收站目录
 TRASH_DIR="$HOME/.trash_zsexam1"
 
-# 帮助信息
 show_help() {
-    cat << EOF
-用法: $0 <文件名> [操作]
+    cat << 'HELPEOF'
+用法: zs-exam1 <文件名> [操作]
 操作: create | delete | recover | list
-示例: $0 test.txt create
-EOF
+示例: zs-exam1 test.txt create
+HELPEOF
 }
 
-# 创建回收站目录
 init_trash() {
-    if [ ! -d "$TRASH_DIR" ]; then
-        mkdir -p "$TRASH_DIR"
-    fi
+    [ ! -d "$TRASH_DIR" ] && mkdir -p "$TRASH_DIR"
 }
 
-# 创建文件
 create_file() {
-    local filename="$1"
-    if [ -z "$filename" ]; then
-        echo "错误: 请指定文件名"
-        return 1
-    fi
-    if [ -e "$filename" ]; then
-        echo "错误: 文件 '$filename' 已存在"
-        return 1
-    fi
-    touch "$filename"
-    echo "成功创建文件: $filename"
+    [ -z "$1" ] && echo "错误: 请指定文件名" && return 1
+    [ -e "$1" ] && echo "错误: 文件已存在" && return 1
+    touch "$1" && echo "成功创建文件: $1"
 }
 
-# 删除文件到回收站
 delete_file() {
-    local filename="$1"
-    if [ -z "$filename" ]; then
-        echo "错误: 请指定文件名"
-        return 1
-    fi
-    if [ ! -e "$filename" ]; then
-        echo "错误: 文件 '$filename' 不存在"
-        return 1
-    fi
-    
+    [ -z "$1" ] && echo "错误: 请指定文件名" && return 1
+    [ ! -e "$1" ] && echo "错误: 文件不存在" && return 1
     init_trash
-    local basename=$(basename "$filename")
-    mv "$filename" "$TRASH_DIR/${basename}_$(date +%s)"
-    echo "已将文件移到回收站: $filename"
+    mv "$1" "$TRASH_DIR/$(basename $1)_$(date +%s)"
+    echo "已移到回收站: $1"
 }
 
-# 恢复文件
 recover_file() {
-    local filename="$1"
-    if [ -z "$filename" ]; then
-        echo "错误: 请指定文件名"
-        return 1
-    fi
-    
+    [ -z "$1" ] && echo "错误: 请指定文件名" && return 1
     init_trash
-    local found=$(ls "$TRASH_DIR" | grep "^$(basename "$filename")_")
-    if [ -z "$found" ]; then
-        echo "错误: 在回收站中未找到文件: $filename"
-        return 1
-    fi
-    
-    local trash_file=$(ls "$TRASH_DIR"/"$(basename "$filename")_"* | head -1)
-    mv "$trash_file" "./$(basename "$filename")"
-    echo "成功恢复文件: $filename"
+    found=$(ls "$TRASH_DIR" | grep "^$(basename $1)_")
+    [ -z "$found" ] && echo "错误: 未找到文件" && return 1
+    trash_file=$(ls "$TRASH_DIR"/"$(basename $1)"_* | head -1)
+    mv "$trash_file" "./$(basename $1)"
+    echo "已恢复文件: $1"
 }
 
-# 列出回收站
 list_trash() {
     init_trash
     echo "回收站内容:"
     ls -la "$TRASH_DIR"
 }
 
-# 主逻辑
-main() {
-    local operation="${2:-create}"
-    
-    case "$operation" in
-        create)
-            create_file "$1"
-            ;;
-        delete)
-            delete_file "$1"
-            ;;
-        recover)
-            recover_file "$1"
-            ;;
-        list)
-            list_trash
-            ;;
-        help|--help|-h)
-            show_help
-            ;;
-        *)
-            echo "错误: 未知操作 '$operation'"
-            show_help
-            exit 1
-            ;;
-    esac
-}
-
-main "$@"
+case "$2" in
+    create) create_file "$1" ;;
+    delete) delete_file "$1" ;;
+    recover) recover_file "$1" ;;
+    list) list_trash ;;
+    help|--help|-h) show_help ;;
+    *) show_help ;;
+esac
