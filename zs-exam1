@@ -1,0 +1,56 @@
+#!/bin/bash
+# Linux期末考查 - zs-exam1脚本
+AUTHOR="liguodong"
+STUDENT_ID="202314060327"
+TRASH_DIR="$HOME/.trash_zsexam1"
+
+show_help() {
+    cat << 'HELPEOF'
+用法: zs-exam1 <文件名> [操作]
+操作: create | delete | recover | list
+示例: zs-exam1 test.txt create
+HELPEOF
+}
+
+init_trash() {
+    [ ! -d "$TRASH_DIR" ] && mkdir -p "$TRASH_DIR"
+}
+
+create_file() {
+    [ -z "$1" ] && echo "错误: 请指定文件名" && return 1
+    [ -e "$1" ] && echo "错误: 文件已存在" && return 1
+    touch "$1" && echo "成功创建文件: $1"
+}
+
+delete_file() {
+    [ -z "$1" ] && echo "错误: 请指定文件名" && return 1
+    [ ! -e "$1" ] && echo "错误: 文件不存在" && return 1
+    init_trash
+    mv "$1" "$TRASH_DIR/$(basename $1)_$(date +%s)"
+    echo "已移到回收站: $1"
+}
+
+recover_file() {
+    [ -z "$1" ] && echo "错误: 请指定文件名" && return 1
+    init_trash
+    found=$(ls "$TRASH_DIR" | grep "^$(basename $1)_")
+    [ -z "$found" ] && echo "错误: 未找到文件" && return 1
+    trash_file=$(ls "$TRASH_DIR"/"$(basename $1)"_* | head -1)
+    mv "$trash_file" "./$(basename $1)"
+    echo "已恢复文件: $1"
+}
+
+list_trash() {
+    init_trash
+    echo "回收站内容:"
+    ls -la "$TRASH_DIR"
+}
+
+case "$2" in
+    create) create_file "$1" ;;
+    delete) delete_file "$1" ;;
+    recover) recover_file "$1" ;;
+    list) list_trash ;;
+    help|--help|-h) show_help ;;
+    *) show_help ;;
+esac
